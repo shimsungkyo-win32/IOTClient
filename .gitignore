@@ -12,6 +12,10 @@ publish/
 # Local runtime settings (contains last host/port/username)
 settings.json
 
+# Job
+JOB.md
+TODO.md
+
 # Certificates & private keys
 *.pfx
 *.p12

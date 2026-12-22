@@ -34,3 +34,9 @@ dotnet publish -c Release -r win-x64 --self-contained true -p:PublishSingleFile=
 ## 4. 주의사항
 - **파일 잠금 오류(`MSB3021` / `MSB3027`)**: `IoTClient.exe`가 이미 실행 중이면 빌드가 실패하므로, 실행 중인 창을 닫고 다시 빌드하세요.
 - **로컬 브로커(MQTT Server) 방화벽**: 외부 아두이노/ESP 보드가 내 PC IP(`1883` 포트)로 접속할 때 Windows 방화벽 허용 팝업이 뜨면 **액세스 허용**을 선택하세요.
+
+
+
+## git
+git tag -a v1.0.1 -m "Release v1.0.1"
+git push origin v1.0.1
