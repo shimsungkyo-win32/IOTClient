@@ -19,6 +19,11 @@ public partial class Form1 : Form
     public Form1()
     {
         InitializeComponent();
+        var version = Application.ProductVersion.Split('+')[0];
+        if (!string.IsNullOrWhiteSpace(version))
+        {
+            Text = $"IoT Client v{version}";
+        }
         WireServiceEvents();
         LoadInitialSettings();
         RefreshSerialPorts();

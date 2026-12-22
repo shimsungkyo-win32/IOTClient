@@ -7,6 +7,7 @@ obj/
 *.userosscache
 *.sln.docstates
 publish/
+*.nupkg
 
 # Local runtime settings (contains last host/port/username)
 settings.json
@@ -21,10 +22,12 @@ settings.json
 
 # Saved logs & debug symbols
 *.log
-serial_log_*.txt
-coap_log_*.txt
+*_log_*.txt
 *.pdb
 
 # OS / Editor
 .DS_Store
 Thumbs.db
+.vscode/
+*.tmp
+*.bak
