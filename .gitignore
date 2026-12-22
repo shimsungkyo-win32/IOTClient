@@ -1,0 +1,30 @@
+# .NET / Visual Studio
+bin/
+obj/
+.vs/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+publish/
+
+# Local runtime settings (contains last host/port/username)
+settings.json
+
+# Certificates & private keys
+*.pfx
+*.p12
+*.key
+*.pem
+*.crt
+*.cer
+
+# Saved logs & debug symbols
+*.log
+serial_log_*.txt
+coap_log_*.txt
+*.pdb
+
+# OS / Editor
+.DS_Store
+Thumbs.db
