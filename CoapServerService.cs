@@ -46,7 +46,10 @@ public sealed class CoapServerService : IDisposable
         _resources.Values.OrderBy(r => r.Path, StringComparer.OrdinalIgnoreCase).ToList();
 
     public IReadOnlyList<string> GetObservers() =>
-        _observers.Values.Select(o => $"{o.EndPoint} -> {o.Path}").OrderBy(s => s, StringComparer.OrdinalIgnoreCase).ToList();
+        _observers.Values
+            .Select(o => $"{o.EndPoint} -> {o.Path} (token={FormatToken(o.Token)})")
+            .OrderBy(s => s, StringComparer.OrdinalIgnoreCase)
+            .ToList();
 
     public Task<bool> StartAsync(int port)
     {
@@ -141,17 +144,19 @@ public sealed class CoapServerService : IDisposable
                     new(12, EncodeUint((uint)contentFormat))
                 };
 
+                ushort mid = NextMessageId();
                 var notifyPacket = new CoapPacket(
                     1,
                     CoapMessageType.NonConfirmable,
                     0x45, // 2.05 Content
-                    NextMessageId(),
+                    mid,
                     obs.Token,
                     options,
                     payloadBytes);
 
                 byte[] encoded = CoapService.EncodePacket(notifyPacket);
                 await client.SendAsync(encoded, encoded.Length, obs.EndPoint);
+                RequestReceived?.Invoke("TX", $"[{obs.EndPoint}] NOTIFY {path} token={FormatToken(obs.Token)} seq={seq} mid={mid}");
                 sent++;
             }
             catch (Exception ex)
@@ -247,50 +252,57 @@ public sealed class CoapServerService : IDisposable
         string path)
     {
         // Discovery endpoint
+        string tokenText = FormatToken(request.Token);
+
         if (string.Equals(path, "/.well-known/core", StringComparison.OrdinalIgnoreCase))
         {
             string links = string.Join(",", _resources.Values
                 .OrderBy(r => r.Path, StringComparer.OrdinalIgnoreCase)
                 .Select(r => $"<{r.Path}>;ct={r.ContentFormat}"));
             await SendResponseAsync(client, remote, responseType, 0x45, request.MessageId, request.Token, [], links, 40);
-            RequestReceived?.Invoke("RX", $"[{remote}] GET {path} -> 2.05 Content ({links})");
+            RequestReceived?.Invoke("RX", $"[{remote}] GET {path} token={tokenText} -> 2.05 Content ({links})");
             return;
         }
 
         uint? observeOpt = request.ObserveSequence;
         if (observeOpt.HasValue && request.Token.Length > 0)
         {
-            string obsKey = $"{remote}|{Convert.ToHexString(request.Token)}";
+            string obsKey = $"{remote}|{path}";
             if (observeOpt.Value == 0)
             {
+                bool replaced = _observers.TryGetValue(obsKey, out var existing);
                 _observers[obsKey] = new CoapServerObserver(obsKey, remote, request.Token, path);
                 ObserverListChanged?.Invoke(obsKey);
-                RequestReceived?.Invoke("OBS", $"[{remote}] Observe 등록: {path}");
+                RequestReceived?.Invoke("OBS", replaced && existing is not null
+                    ? $"[{remote}] Observe 갱신(중복 방지): {path} token={FormatToken(existing.Token)} -> {tokenText}"
+                    : $"[{remote}] Observe 등록: {path} token={tokenText}");
             }
             else if (observeOpt.Value == 1)
             {
                 _observers.TryRemove(obsKey, out _);
                 ObserverListChanged?.Invoke(obsKey);
-                RequestReceived?.Invoke("OBS", $"[{remote}] Observe 해제: {path}");
+                RequestReceived?.Invoke("OBS", $"[{remote}] Observe 해제: {path} token={tokenText}");
             }
         }
 
         if (_resources.TryGetValue(path, out var resource))
         {
             var extraOptions = new List<CoapOption>();
+            string seqText = string.Empty;
             if (observeOpt == 0 && request.Token.Length > 0)
             {
                 uint seq = (uint)(Interlocked.Increment(ref _observeSequence) & 0xFFFFFF);
                 extraOptions.Add(new CoapOption(6, EncodeUint(seq)));
+                seqText = $" seq={seq}";
             }
 
             await SendResponseAsync(client, remote, responseType, 0x45, request.MessageId, request.Token, extraOptions, resource.Value, resource.ContentFormat);
-            RequestReceived?.Invoke("RX", $"[{remote}] GET {path} -> 2.05 Content {resource.Value}");
+            RequestReceived?.Invoke("RX", $"[{remote}] GET {path} token={tokenText}{seqText} -> 2.05 Content {resource.Value}");
         }
         else
         {
             await SendResponseAsync(client, remote, responseType, 0x84, request.MessageId, request.Token, [], $"Not Found: {path}", 0);
-            RequestReceived?.Invoke("RX", $"[{remote}] GET {path} -> 4.04 Not Found");
+            RequestReceived?.Invoke("RX", $"[{remote}] GET {path} token={tokenText} -> 4.04 Not Found");
         }
     }
 
@@ -313,7 +325,7 @@ public sealed class CoapServerService : IDisposable
         string respLabel = existed ? "2.04 Changed" : "2.01 Created";
 
         await SendResponseAsync(client, remote, responseType, respCode, request.MessageId, request.Token, [], payload, format);
-        RequestReceived?.Invoke("RX", $"[{remote}] {method} {path} -> {respLabel} {payload}");
+        RequestReceived?.Invoke("RX", $"[{remote}] {method} {path} token={FormatToken(request.Token)} -> {respLabel} {payload}");
 
         // Push updates to any observers watching this path
         await NotifyObserversAsync(path, payload, format);
@@ -330,12 +342,12 @@ public sealed class CoapServerService : IDisposable
         {
             ResourcesChanged?.Invoke(path);
             await SendResponseAsync(client, remote, responseType, 0x42, request.MessageId, request.Token, [], string.Empty, 0);
-            RequestReceived?.Invoke("RX", $"[{remote}] DELETE {path} -> 2.02 Deleted");
+            RequestReceived?.Invoke("RX", $"[{remote}] DELETE {path} token={FormatToken(request.Token)} -> 2.02 Deleted");
         }
         else
         {
             await SendResponseAsync(client, remote, responseType, 0x84, request.MessageId, request.Token, [], $"Not Found: {path}", 0);
-            RequestReceived?.Invoke("RX", $"[{remote}] DELETE {path} -> 4.04 Not Found");
+            RequestReceived?.Invoke("RX", $"[{remote}] DELETE {path} token={FormatToken(request.Token)} -> 4.04 Not Found");
         }
     }
 
@@ -371,6 +383,9 @@ public sealed class CoapServerService : IDisposable
         string joined = string.Join("/", segments);
         return string.IsNullOrEmpty(joined) ? "/" : "/" + joined;
     }
+
+    private static string FormatToken(byte[] token) =>
+        token.Length == 0 ? "-" : Convert.ToHexString(token);
 
     private static string NormalizePath(string path)
     {

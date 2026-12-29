@@ -7,12 +7,102 @@ partial class Form1
     private System.ComponentModel.IContainer? components = null;
 
     private TabControl tabControlMain = null!;
+    private TabPage tabRest = null!;
     private TabPage tabSerial = null!;
     private TabPage tabMqtt = null!;
     private TabPage tabBroker = null!;
     private TabPage tabIot = null!;
     private TabPage tabCoap = null!;
     private TabPage tabCoapServer = null!;
+
+    // REST & WebSocket API Tester Tab Controls
+    private TabControl tabRestSub = null!;
+    private TabPage tabRestHttp = null!;
+    private TabPage tabRestWs = null!;
+    private TabPage tabRestCollections = null!;
+    private TabPage tabRestHistory = null!;
+    private TabPage tabRestEnv = null!;
+
+    // HTTP Request Controls
+    private GroupBox grpRestRequest = null!;
+    private TableLayoutPanel tlpRestTop = null!;
+    private ComboBox cboRestMethod = null!;
+    private TextBox txtRestUrl = null!;
+    private Button btnRestSend = null!;
+    private Button btnRestSaveCol = null!;
+    private Label lblRestEnvBadge = null!;
+    private Label lblRestResolvedUrl = null!;
+
+    private TabControl tabRestReqParts = null!;
+    private TabPage tabRestParams = null!;
+    private TextBox txtRestParams = null!;
+    private TabPage tabRestAuth = null!;
+    private Label lblRestAuthType = null!;
+    private ComboBox cboRestAuthType = null!;
+    private Label lblRestAuth1 = null!;
+    private TextBox txtRestAuth1 = null!;
+    private Label lblRestAuth2 = null!;
+    private TextBox txtRestAuth2 = null!;
+    private TabPage tabRestHeaders = null!;
+    private TextBox txtRestHeaders = null!;
+    private TabPage tabRestBody = null!;
+    private Panel pnlRestBodyTop = null!;
+    private ComboBox cboRestBodyType = null!;
+    private Button btnRestBodyPretty = null!;
+    private TextBox txtRestBody = null!;
+
+    // HTTP Response Controls
+    private GroupBox grpRestResponse = null!;
+    private TableLayoutPanel tlpRestRespToolbar = null!;
+    private Label lblRestStatus = null!;
+    private Label lblRestElapsed = null!;
+    private Label lblRestSize = null!;
+    private ComboBox cboRestRespView = null!;
+    private Button btnRestCopy = null!;
+    private Button btnRestClear = null!;
+    private TextBox txtRestLog = null!;
+
+    // WebSocket Controls
+    private GroupBox grpWsConn = null!;
+    private TableLayoutPanel tlpWsConn = null!;
+    private Label lblWsUrl = null!;
+    private TextBox txtWsUrl = null!;
+    private Button btnWsConnect = null!;
+    private Button btnWsDisconnect = null!;
+    private Button btnWsSaveCol = null!;
+    private Label lblWsStatus = null!;
+    private GroupBox grpWsSend = null!;
+    private TableLayoutPanel tlpWsSend = null!;
+    private TextBox txtWsMessage = null!;
+    private Button btnWsSend = null!;
+    private Button btnWsClear = null!;
+    private GroupBox grpWsLog = null!;
+    private TextBox txtWsLog = null!;
+
+    // Collections Controls
+    private TableLayoutPanel tlpColToolbar = null!;
+    private TextBox txtColSearch = null!;
+    private Button btnColLoad = null!;
+    private Button btnColDelete = null!;
+    private ListBox lstRestCollections = null!;
+
+    // History Controls
+    private Panel pnlHistToolbar = null!;
+    private Button btnHistLoad = null!;
+    private Button btnHistClear = null!;
+    private ListBox lstRestHistory = null!;
+
+    // Env & Settings Controls
+    private GroupBox grpRestEnv = null!;
+    private Label lblRestActiveEnv = null!;
+    private ComboBox cboRestEnv = null!;
+    private Button btnRestEnvSave = null!;
+    private Label lblRestEnvHint = null!;
+    private TextBox txtRestEnvVars = null!;
+    private GroupBox grpRestNetSettings = null!;
+    private Label lblRestTimeout = null!;
+    private TextBox txtRestTimeout = null!;
+    private CheckBox chkRestIgnoreSsl = null!;
 
     // Serial Tab Controls
     private GroupBox grpSerialConn = null!;
@@ -242,12 +332,96 @@ partial class Form1
     private void InitializeComponent()
     {
         tabControlMain = new TabControl();
+        tabRest = new TabPage();
         tabSerial = new TabPage();
         tabMqtt = new TabPage();
         tabBroker = new TabPage();
         tabIot = new TabPage();
         tabCoap = new TabPage();
         tabCoapServer = new TabPage();
+
+        // REST & WebSocket API Tester Controls
+        tabRestSub = new TabControl();
+        tabRestHttp = new TabPage();
+        tabRestWs = new TabPage();
+        tabRestCollections = new TabPage();
+        tabRestHistory = new TabPage();
+        tabRestEnv = new TabPage();
+
+        grpRestRequest = new GroupBox();
+        tlpRestTop = new TableLayoutPanel();
+        cboRestMethod = new ComboBox();
+        txtRestUrl = new TextBox();
+        btnRestSend = new Button();
+        btnRestSaveCol = new Button();
+        lblRestEnvBadge = new Label();
+        lblRestResolvedUrl = new Label();
+
+        tabRestReqParts = new TabControl();
+        tabRestParams = new TabPage();
+        txtRestParams = new TextBox();
+        tabRestAuth = new TabPage();
+        lblRestAuthType = new Label();
+        cboRestAuthType = new ComboBox();
+        lblRestAuth1 = new Label();
+        txtRestAuth1 = new TextBox();
+        lblRestAuth2 = new Label();
+        txtRestAuth2 = new TextBox();
+        tabRestHeaders = new TabPage();
+        txtRestHeaders = new TextBox();
+        tabRestBody = new TabPage();
+        pnlRestBodyTop = new Panel();
+        cboRestBodyType = new ComboBox();
+        btnRestBodyPretty = new Button();
+        txtRestBody = new TextBox();
+
+        grpRestResponse = new GroupBox();
+        tlpRestRespToolbar = new TableLayoutPanel();
+        lblRestStatus = new Label();
+        lblRestElapsed = new Label();
+        lblRestSize = new Label();
+        cboRestRespView = new ComboBox();
+        btnRestCopy = new Button();
+        btnRestClear = new Button();
+        txtRestLog = new TextBox();
+
+        grpWsConn = new GroupBox();
+        tlpWsConn = new TableLayoutPanel();
+        lblWsUrl = new Label();
+        txtWsUrl = new TextBox();
+        btnWsConnect = new Button();
+        btnWsDisconnect = new Button();
+        btnWsSaveCol = new Button();
+        lblWsStatus = new Label();
+        grpWsSend = new GroupBox();
+        tlpWsSend = new TableLayoutPanel();
+        txtWsMessage = new TextBox();
+        btnWsSend = new Button();
+        btnWsClear = new Button();
+        grpWsLog = new GroupBox();
+        txtWsLog = new TextBox();
+
+        tlpColToolbar = new TableLayoutPanel();
+        txtColSearch = new TextBox();
+        btnColLoad = new Button();
+        btnColDelete = new Button();
+        lstRestCollections = new ListBox();
+
+        pnlHistToolbar = new Panel();
+        btnHistLoad = new Button();
+        btnHistClear = new Button();
+        lstRestHistory = new ListBox();
+
+        grpRestEnv = new GroupBox();
+        lblRestActiveEnv = new Label();
+        cboRestEnv = new ComboBox();
+        btnRestEnvSave = new Button();
+        lblRestEnvHint = new Label();
+        txtRestEnvVars = new TextBox();
+        grpRestNetSettings = new GroupBox();
+        lblRestTimeout = new Label();
+        txtRestTimeout = new TextBox();
+        chkRestIgnoreSsl = new CheckBox();
 
         // Serial Connection Group
         grpSerialConn = new GroupBox();
@@ -513,6 +687,7 @@ partial class Form1
         // 
         // tabControlMain
         // 
+        tabControlMain.Controls.Add(tabRest);
         tabControlMain.Controls.Add(tabSerial);
         tabControlMain.Controls.Add(tabMqtt);
         tabControlMain.Controls.Add(tabBroker);
@@ -529,6 +704,527 @@ partial class Form1
         tabControlMain.Size = new Size(920, 680);
         tabControlMain.TabIndex = 0;
         tabControlMain.DrawItem += TabControlMain_DrawItem;
+
+        // 
+        // tabRest
+        // 
+        tabRest.Controls.Add(tabRestSub);
+        tabRest.Padding = new Padding(6);
+        tabRest.Text = "REST · API";
+        tabRest.UseVisualStyleBackColor = true;
+
+        // 
+        // tabRestSub
+        // 
+        tabRestSub.Controls.Add(tabRestHttp);
+        tabRestSub.Controls.Add(tabRestWs);
+        tabRestSub.Controls.Add(tabRestCollections);
+        tabRestSub.Controls.Add(tabRestHistory);
+        tabRestSub.Controls.Add(tabRestEnv);
+        tabRestSub.Dock = DockStyle.Fill;
+        tabRestSub.SelectedIndex = 0;
+        tabRestSub.SelectedIndexChanged += TabRestSub_SelectedIndexChanged;
+
+        // 
+        // tabRestHttp
+        // 
+        tabRestHttp.Controls.Add(grpRestResponse);
+        tabRestHttp.Controls.Add(tabRestReqParts);
+        tabRestHttp.Controls.Add(grpRestRequest);
+        tabRestHttp.Padding = new Padding(6);
+        tabRestHttp.Text = "HTTP / REST";
+        tabRestHttp.UseVisualStyleBackColor = true;
+
+        grpRestRequest.Controls.Add(lblRestResolvedUrl);
+        grpRestRequest.Controls.Add(tlpRestTop);
+        grpRestRequest.Dock = DockStyle.Top;
+        grpRestRequest.Height = 82;
+        grpRestRequest.Padding = new Padding(8, 4, 8, 6);
+        grpRestRequest.Text = "요청 (HTTP / HTTPS)";
+
+        tlpRestTop.ColumnCount = 5;
+        tlpRestTop.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 92F));
+        tlpRestTop.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
+        tlpRestTop.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 84F));
+        tlpRestTop.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 70F));
+        tlpRestTop.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
+        tlpRestTop.Controls.Add(cboRestMethod, 0, 0);
+        tlpRestTop.Controls.Add(txtRestUrl, 1, 0);
+        tlpRestTop.Controls.Add(btnRestSend, 2, 0);
+        tlpRestTop.Controls.Add(btnRestSaveCol, 3, 0);
+        tlpRestTop.Controls.Add(lblRestEnvBadge, 4, 0);
+        tlpRestTop.Dock = DockStyle.Top;
+        tlpRestTop.Height = 34;
+        tlpRestTop.RowCount = 1;
+        tlpRestTop.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
+
+        cboRestMethod.Anchor = AnchorStyles.Left | AnchorStyles.Right;
+        cboRestMethod.DropDownStyle = ComboBoxStyle.DropDownList;
+        cboRestMethod.Items.AddRange(["GET", "POST", "PUT", "PATCH", "DELETE", "HEAD", "OPTIONS"]);
+        cboRestMethod.Margin = new Padding(0, 3, 6, 3);
+
+        txtRestUrl.Anchor = AnchorStyles.Left | AnchorStyles.Right;
+        txtRestUrl.Font = new Font("Consolas", 9.5F);
+        txtRestUrl.Margin = new Padding(0, 3, 6, 3);
+        txtRestUrl.TextChanged += TxtRestUrl_TextChanged;
+        txtRestUrl.KeyDown += TxtRestUrl_KeyDown;
+
+        btnRestSend.Anchor = AnchorStyles.Left | AnchorStyles.Right;
+        btnRestSend.BackColor = Color.FromArgb(22, 163, 74);
+        btnRestSend.FlatStyle = FlatStyle.Flat;
+        btnRestSend.ForeColor = Color.White;
+        btnRestSend.Height = 28;
+        btnRestSend.Margin = new Padding(0, 2, 6, 2);
+        btnRestSend.Text = "Send";
+        btnRestSend.UseVisualStyleBackColor = false;
+        btnRestSend.Click += BtnRestSend_Click;
+
+        btnRestSaveCol.Anchor = AnchorStyles.Left | AnchorStyles.Right;
+        btnRestSaveCol.Height = 28;
+        btnRestSaveCol.Margin = new Padding(0, 2, 6, 2);
+        btnRestSaveCol.Text = "저장";
+        btnRestSaveCol.UseVisualStyleBackColor = true;
+        btnRestSaveCol.Click += BtnRestSaveCol_Click;
+
+        lblRestEnvBadge.Anchor = AnchorStyles.Left;
+        lblRestEnvBadge.AutoSize = true;
+        lblRestEnvBadge.BackColor = Color.FromArgb(255, 237, 213);
+        lblRestEnvBadge.ForeColor = Color.FromArgb(154, 52, 18);
+        lblRestEnvBadge.Margin = new Padding(2, 0, 0, 0);
+        lblRestEnvBadge.Padding = new Padding(6, 3, 6, 3);
+        lblRestEnvBadge.Text = "Env: Staging";
+
+        lblRestResolvedUrl.AutoEllipsis = true;
+        lblRestResolvedUrl.Dock = DockStyle.Fill;
+        lblRestResolvedUrl.Font = new Font("Consolas", 8.5F);
+        lblRestResolvedUrl.ForeColor = Color.FromArgb(100, 116, 139);
+        lblRestResolvedUrl.Padding = new Padding(92, 2, 0, 0);
+        lblRestResolvedUrl.Text = "";
+
+        // Request parts (Params / Auth / Headers / Body)
+        tabRestReqParts.Controls.Add(tabRestParams);
+        tabRestReqParts.Controls.Add(tabRestAuth);
+        tabRestReqParts.Controls.Add(tabRestHeaders);
+        tabRestReqParts.Controls.Add(tabRestBody);
+        tabRestReqParts.Dock = DockStyle.Top;
+        tabRestReqParts.Height = 165;
+        tabRestReqParts.SelectedIndex = 0;
+
+        tabRestParams.Controls.Add(txtRestParams);
+        tabRestParams.Padding = new Padding(6);
+        tabRestParams.Text = "Params";
+        tabRestParams.UseVisualStyleBackColor = true;
+
+        txtRestParams.Dock = DockStyle.Fill;
+        txtRestParams.Font = new Font("Consolas", 9.5F);
+        txtRestParams.Multiline = true;
+        txtRestParams.PlaceholderText = "한 줄에 하나씩 입력 (예: userId=1)";
+        txtRestParams.ScrollBars = ScrollBars.Vertical;
+        txtRestParams.TextChanged += TxtRestUrl_TextChanged;
+
+        tabRestAuth.Controls.Add(lblRestAuthType);
+        tabRestAuth.Controls.Add(cboRestAuthType);
+        tabRestAuth.Controls.Add(lblRestAuth1);
+        tabRestAuth.Controls.Add(txtRestAuth1);
+        tabRestAuth.Controls.Add(lblRestAuth2);
+        tabRestAuth.Controls.Add(txtRestAuth2);
+        tabRestAuth.Padding = new Padding(8);
+        tabRestAuth.Text = "Auth";
+        tabRestAuth.UseVisualStyleBackColor = true;
+
+        lblRestAuthType.AutoSize = true;
+        lblRestAuthType.Location = new Point(14, 18);
+        lblRestAuthType.Text = "Auth Type:";
+
+        cboRestAuthType.DropDownStyle = ComboBoxStyle.DropDownList;
+        cboRestAuthType.Items.AddRange(["No Auth", "Bearer Token", "Basic Auth", "API Key (Header)"]);
+        cboRestAuthType.Location = new Point(88, 14);
+        cboRestAuthType.Size = new Size(160, 23);
+        cboRestAuthType.SelectedIndexChanged += CboRestAuthType_SelectedIndexChanged;
+
+        lblRestAuth1.AutoSize = true;
+        lblRestAuth1.Location = new Point(14, 54);
+        lblRestAuth1.Text = "Token:";
+
+        txtRestAuth1.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
+        txtRestAuth1.Location = new Point(88, 50);
+        txtRestAuth1.Size = new Size(760, 23);
+
+        lblRestAuth2.AutoSize = true;
+        lblRestAuth2.Location = new Point(14, 90);
+        lblRestAuth2.Text = "Password:";
+
+        txtRestAuth2.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
+        txtRestAuth2.Location = new Point(88, 86);
+        txtRestAuth2.Size = new Size(760, 23);
+
+        tabRestHeaders.Controls.Add(txtRestHeaders);
+        tabRestHeaders.Padding = new Padding(6);
+        tabRestHeaders.Text = "Headers";
+        tabRestHeaders.UseVisualStyleBackColor = true;
+
+        txtRestHeaders.Dock = DockStyle.Fill;
+        txtRestHeaders.Font = new Font("Consolas", 9.5F);
+        txtRestHeaders.Multiline = true;
+        txtRestHeaders.PlaceholderText = "한 줄에 하나씩 입력 (예: Accept: application/json)";
+        txtRestHeaders.ScrollBars = ScrollBars.Vertical;
+
+        tabRestBody.Controls.Add(txtRestBody);
+        tabRestBody.Controls.Add(pnlRestBodyTop);
+        tabRestBody.Padding = new Padding(6);
+        tabRestBody.Text = "Body";
+        tabRestBody.UseVisualStyleBackColor = true;
+
+        pnlRestBodyTop.Controls.Add(cboRestBodyType);
+        pnlRestBodyTop.Controls.Add(btnRestBodyPretty);
+        pnlRestBodyTop.Dock = DockStyle.Top;
+        pnlRestBodyTop.Height = 32;
+
+        cboRestBodyType.DropDownStyle = ComboBoxStyle.DropDownList;
+        cboRestBodyType.Items.AddRange(["none", "json", "form", "raw"]);
+        cboRestBodyType.Location = new Point(0, 3);
+        cboRestBodyType.Size = new Size(120, 23);
+
+        btnRestBodyPretty.Location = new Point(128, 1);
+        btnRestBodyPretty.Size = new Size(106, 26);
+        btnRestBodyPretty.Text = "{} Pretty JSON";
+        btnRestBodyPretty.UseVisualStyleBackColor = true;
+        btnRestBodyPretty.Click += BtnRestBodyPretty_Click;
+
+        txtRestBody.Dock = DockStyle.Fill;
+        txtRestBody.Font = new Font("Consolas", 9.5F);
+        txtRestBody.Multiline = true;
+        txtRestBody.ScrollBars = ScrollBars.Vertical;
+
+        // Response Group
+        grpRestResponse.Controls.Add(txtRestLog);
+        grpRestResponse.Controls.Add(tlpRestRespToolbar);
+        grpRestResponse.Dock = DockStyle.Fill;
+        grpRestResponse.Padding = new Padding(8);
+        grpRestResponse.Text = "Response";
+
+        tlpRestRespToolbar.ColumnCount = 7;
+        tlpRestRespToolbar.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
+        tlpRestRespToolbar.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
+        tlpRestRespToolbar.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
+        tlpRestRespToolbar.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
+        tlpRestRespToolbar.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 100F));
+        tlpRestRespToolbar.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 80F));
+        tlpRestRespToolbar.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 84F));
+        tlpRestRespToolbar.Controls.Add(lblRestStatus, 0, 0);
+        tlpRestRespToolbar.Controls.Add(lblRestElapsed, 1, 0);
+        tlpRestRespToolbar.Controls.Add(lblRestSize, 2, 0);
+        tlpRestRespToolbar.Controls.Add(cboRestRespView, 4, 0);
+        tlpRestRespToolbar.Controls.Add(btnRestCopy, 5, 0);
+        tlpRestRespToolbar.Controls.Add(btnRestClear, 6, 0);
+        tlpRestRespToolbar.Dock = DockStyle.Top;
+        tlpRestRespToolbar.Height = 34;
+        tlpRestRespToolbar.RowCount = 1;
+        tlpRestRespToolbar.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
+
+        lblRestStatus.Anchor = AnchorStyles.Left;
+        lblRestStatus.AutoSize = true;
+        lblRestStatus.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
+        lblRestStatus.ForeColor = Color.FromArgb(71, 85, 105);
+        lblRestStatus.Margin = new Padding(0, 0, 14, 0);
+        lblRestStatus.Text = "대기 중";
+
+        lblRestElapsed.Anchor = AnchorStyles.Left;
+        lblRestElapsed.AutoSize = true;
+        lblRestElapsed.ForeColor = Color.FromArgb(71, 85, 105);
+        lblRestElapsed.Margin = new Padding(0, 0, 14, 0);
+        lblRestElapsed.Text = "- ms";
+
+        lblRestSize.Anchor = AnchorStyles.Left;
+        lblRestSize.AutoSize = true;
+        lblRestSize.ForeColor = Color.FromArgb(71, 85, 105);
+        lblRestSize.Text = "- B";
+
+        cboRestRespView.Anchor = AnchorStyles.Left | AnchorStyles.Right;
+        cboRestRespView.DropDownStyle = ComboBoxStyle.DropDownList;
+        cboRestRespView.Items.AddRange(["Pretty", "Raw", "Headers"]);
+        cboRestRespView.Margin = new Padding(0, 3, 6, 3);
+        cboRestRespView.SelectedIndexChanged += CboRestRespView_SelectedIndexChanged;
+
+        btnRestCopy.Anchor = AnchorStyles.Left | AnchorStyles.Right;
+        btnRestCopy.Height = 26;
+        btnRestCopy.Margin = new Padding(0, 2, 6, 2);
+        btnRestCopy.Text = "복사";
+        btnRestCopy.UseVisualStyleBackColor = true;
+        btnRestCopy.Click += BtnRestCopy_Click;
+
+        btnRestClear.Anchor = AnchorStyles.Left | AnchorStyles.Right;
+        btnRestClear.Height = 26;
+        btnRestClear.Margin = new Padding(0, 2, 0, 2);
+        btnRestClear.Text = "지우기";
+        btnRestClear.UseVisualStyleBackColor = true;
+        btnRestClear.Click += BtnRestClear_Click;
+
+        txtRestLog.Dock = DockStyle.Fill;
+        txtRestLog.Font = new Font("Consolas", 9.5F);
+        txtRestLog.Multiline = true;
+        txtRestLog.ReadOnly = true;
+        txtRestLog.ScrollBars = ScrollBars.Both;
+        txtRestLog.WordWrap = false;
+
+        // 
+        // tabRestWs
+        // 
+        tabRestWs.Controls.Add(grpWsLog);
+        tabRestWs.Controls.Add(grpWsSend);
+        tabRestWs.Controls.Add(grpWsConn);
+        tabRestWs.Padding = new Padding(8);
+        tabRestWs.Text = "WebSocket (WS/WSS)";
+        tabRestWs.UseVisualStyleBackColor = true;
+
+        grpWsConn.Controls.Add(tlpWsConn);
+        grpWsConn.Dock = DockStyle.Top;
+        grpWsConn.Height = 68;
+        grpWsConn.Padding = new Padding(8, 6, 8, 6);
+        grpWsConn.Text = "WebSocket 연결";
+
+        tlpWsConn.ColumnCount = 6;
+        tlpWsConn.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
+        tlpWsConn.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
+        tlpWsConn.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 74F));
+        tlpWsConn.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 74F));
+        tlpWsConn.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 68F));
+        tlpWsConn.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
+        tlpWsConn.Controls.Add(lblWsUrl, 0, 0);
+        tlpWsConn.Controls.Add(txtWsUrl, 1, 0);
+        tlpWsConn.Controls.Add(btnWsConnect, 2, 0);
+        tlpWsConn.Controls.Add(btnWsDisconnect, 3, 0);
+        tlpWsConn.Controls.Add(btnWsSaveCol, 4, 0);
+        tlpWsConn.Controls.Add(lblWsStatus, 5, 0);
+        tlpWsConn.Dock = DockStyle.Fill;
+        tlpWsConn.RowCount = 1;
+        tlpWsConn.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
+
+        lblWsUrl.Anchor = AnchorStyles.Left;
+        lblWsUrl.AutoSize = true;
+        lblWsUrl.Margin = new Padding(0, 0, 6, 0);
+        lblWsUrl.Text = "URL:";
+
+        txtWsUrl.Anchor = AnchorStyles.Left | AnchorStyles.Right;
+        txtWsUrl.Font = new Font("Consolas", 9.5F);
+        txtWsUrl.Margin = new Padding(0, 3, 6, 3);
+
+        btnWsConnect.Anchor = AnchorStyles.Left | AnchorStyles.Right;
+        btnWsConnect.Height = 27;
+        btnWsConnect.Margin = new Padding(0, 2, 6, 2);
+        btnWsConnect.Text = "연결";
+        btnWsConnect.UseVisualStyleBackColor = true;
+        btnWsConnect.Click += BtnWsConnect_Click;
+
+        btnWsDisconnect.Anchor = AnchorStyles.Left | AnchorStyles.Right;
+        btnWsDisconnect.Enabled = false;
+        btnWsDisconnect.Height = 27;
+        btnWsDisconnect.Margin = new Padding(0, 2, 6, 2);
+        btnWsDisconnect.Text = "해제";
+        btnWsDisconnect.UseVisualStyleBackColor = true;
+        btnWsDisconnect.Click += BtnWsDisconnect_Click;
+
+        btnWsSaveCol.Anchor = AnchorStyles.Left | AnchorStyles.Right;
+        btnWsSaveCol.Height = 27;
+        btnWsSaveCol.Margin = new Padding(0, 2, 8, 2);
+        btnWsSaveCol.Text = "저장";
+        btnWsSaveCol.UseVisualStyleBackColor = true;
+        btnWsSaveCol.Click += BtnWsSaveCol_Click;
+
+        lblWsStatus.Anchor = AnchorStyles.Left;
+        lblWsStatus.AutoSize = true;
+        lblWsStatus.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
+        lblWsStatus.ForeColor = Color.DarkRed;
+        lblWsStatus.Text = "Closed";
+
+        grpWsSend.Controls.Add(tlpWsSend);
+        grpWsSend.Dock = DockStyle.Top;
+        grpWsSend.Height = 62;
+        grpWsSend.Padding = new Padding(8, 6, 8, 6);
+        grpWsSend.Text = "메시지 전송";
+
+        tlpWsSend.ColumnCount = 3;
+        tlpWsSend.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
+        tlpWsSend.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 78F));
+        tlpWsSend.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 92F));
+        tlpWsSend.Controls.Add(txtWsMessage, 0, 0);
+        tlpWsSend.Controls.Add(btnWsSend, 1, 0);
+        tlpWsSend.Controls.Add(btnWsClear, 2, 0);
+        tlpWsSend.Dock = DockStyle.Fill;
+        tlpWsSend.RowCount = 1;
+        tlpWsSend.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
+
+        txtWsMessage.Anchor = AnchorStyles.Left | AnchorStyles.Right;
+        txtWsMessage.Font = new Font("Consolas", 9.5F);
+        txtWsMessage.Margin = new Padding(0, 3, 6, 3);
+        txtWsMessage.KeyDown += TxtWsMessage_KeyDown;
+
+        btnWsSend.Anchor = AnchorStyles.Left | AnchorStyles.Right;
+        btnWsSend.Height = 27;
+        btnWsSend.Margin = new Padding(0, 2, 6, 2);
+        btnWsSend.Text = "전송";
+        btnWsSend.UseVisualStyleBackColor = true;
+        btnWsSend.Click += BtnWsSend_Click;
+
+        btnWsClear.Anchor = AnchorStyles.Left | AnchorStyles.Right;
+        btnWsClear.Height = 27;
+        btnWsClear.Margin = new Padding(0, 2, 0, 2);
+        btnWsClear.Text = "로그 지우기";
+        btnWsClear.UseVisualStyleBackColor = true;
+        btnWsClear.Click += BtnWsClear_Click;
+
+        grpWsLog.Controls.Add(txtWsLog);
+        grpWsLog.Dock = DockStyle.Fill;
+        grpWsLog.Padding = new Padding(8);
+        grpWsLog.Text = "WebSocket 로그";
+
+        txtWsLog.Dock = DockStyle.Fill;
+        txtWsLog.Font = new Font("Consolas", 9.5F);
+        txtWsLog.Multiline = true;
+        txtWsLog.ReadOnly = true;
+        txtWsLog.ScrollBars = ScrollBars.Vertical;
+
+        // 
+        // tabRestCollections
+        // 
+        tabRestCollections.Controls.Add(lstRestCollections);
+        tabRestCollections.Controls.Add(tlpColToolbar);
+        tabRestCollections.Padding = new Padding(8);
+        tabRestCollections.Text = "Collections";
+        tabRestCollections.UseVisualStyleBackColor = true;
+
+        tlpColToolbar.ColumnCount = 3;
+        tlpColToolbar.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
+        tlpColToolbar.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 96F));
+        tlpColToolbar.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 76F));
+        tlpColToolbar.Controls.Add(txtColSearch, 0, 0);
+        tlpColToolbar.Controls.Add(btnColLoad, 1, 0);
+        tlpColToolbar.Controls.Add(btnColDelete, 2, 0);
+        tlpColToolbar.Dock = DockStyle.Top;
+        tlpColToolbar.Height = 36;
+        tlpColToolbar.RowCount = 1;
+        tlpColToolbar.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
+
+        txtColSearch.Anchor = AnchorStyles.Left | AnchorStyles.Right;
+        txtColSearch.Margin = new Padding(0, 3, 6, 3);
+        txtColSearch.PlaceholderText = "컬렉션 이름 또는 URL 검색...";
+        txtColSearch.TextChanged += TxtColSearch_TextChanged;
+
+        btnColLoad.Anchor = AnchorStyles.Left | AnchorStyles.Right;
+        btnColLoad.Height = 27;
+        btnColLoad.Margin = new Padding(0, 2, 6, 2);
+        btnColLoad.Text = "불러오기";
+        btnColLoad.UseVisualStyleBackColor = true;
+        btnColLoad.Click += BtnColLoad_Click;
+
+        btnColDelete.Anchor = AnchorStyles.Left | AnchorStyles.Right;
+        btnColDelete.Height = 27;
+        btnColDelete.Margin = new Padding(0, 2, 0, 2);
+        btnColDelete.Text = "삭제";
+        btnColDelete.UseVisualStyleBackColor = true;
+        btnColDelete.Click += BtnColDelete_Click;
+
+        lstRestCollections.Dock = DockStyle.Fill;
+        lstRestCollections.Font = new Font("Consolas", 9.5F);
+        lstRestCollections.ItemHeight = 20;
+        lstRestCollections.DoubleClick += BtnColLoad_Click;
+
+        // 
+        // tabRestHistory
+        // 
+        tabRestHistory.Controls.Add(lstRestHistory);
+        tabRestHistory.Controls.Add(pnlHistToolbar);
+        tabRestHistory.Padding = new Padding(8);
+        tabRestHistory.Text = "History";
+        tabRestHistory.UseVisualStyleBackColor = true;
+
+        pnlHistToolbar.Controls.Add(btnHistLoad);
+        pnlHistToolbar.Controls.Add(btnHistClear);
+        pnlHistToolbar.Dock = DockStyle.Top;
+        pnlHistToolbar.Height = 36;
+
+        btnHistLoad.Location = new Point(0, 3);
+        btnHistLoad.Size = new Size(96, 27);
+        btnHistLoad.Text = "불러오기";
+        btnHistLoad.UseVisualStyleBackColor = true;
+        btnHistLoad.Click += BtnHistLoad_Click;
+
+        btnHistClear.Location = new Point(104, 3);
+        btnHistClear.Size = new Size(96, 27);
+        btnHistClear.Text = "전체 삭제";
+        btnHistClear.UseVisualStyleBackColor = true;
+        btnHistClear.Click += BtnHistClear_Click;
+
+        lstRestHistory.Dock = DockStyle.Fill;
+        lstRestHistory.Font = new Font("Consolas", 9.5F);
+        lstRestHistory.ItemHeight = 20;
+        lstRestHistory.DoubleClick += BtnHistLoad_Click;
+
+        // 
+        // tabRestEnv
+        // 
+        tabRestEnv.Controls.Add(grpRestNetSettings);
+        tabRestEnv.Controls.Add(grpRestEnv);
+        tabRestEnv.Padding = new Padding(8);
+        tabRestEnv.Text = "Env & Settings";
+        tabRestEnv.UseVisualStyleBackColor = true;
+
+        grpRestEnv.Controls.Add(txtRestEnvVars);
+        grpRestEnv.Controls.Add(lblRestEnvHint);
+        grpRestEnv.Controls.Add(lblRestActiveEnv);
+        grpRestEnv.Controls.Add(cboRestEnv);
+        grpRestEnv.Controls.Add(btnRestEnvSave);
+        grpRestEnv.Dock = DockStyle.Top;
+        grpRestEnv.Height = 260;
+        grpRestEnv.Padding = new Padding(10);
+        grpRestEnv.Text = "Active Environment ({{변수}})";
+
+        lblRestActiveEnv.AutoSize = true;
+        lblRestActiveEnv.Location = new Point(14, 30);
+        lblRestActiveEnv.Text = "환경 선택:";
+
+        cboRestEnv.DropDownStyle = ComboBoxStyle.DropDownList;
+        cboRestEnv.Items.AddRange(["Dev", "Staging", "Prod"]);
+        cboRestEnv.Location = new Point(86, 26);
+        cboRestEnv.Size = new Size(140, 23);
+        cboRestEnv.SelectedIndexChanged += CboRestEnv_SelectedIndexChanged;
+
+        btnRestEnvSave.Location = new Point(236, 24);
+        btnRestEnvSave.Size = new Size(116, 27);
+        btnRestEnvSave.Text = "환경변수 저장";
+        btnRestEnvSave.UseVisualStyleBackColor = true;
+        btnRestEnvSave.Click += BtnRestEnvSave_Click;
+
+        lblRestEnvHint.AutoSize = true;
+        lblRestEnvHint.ForeColor = Color.FromArgb(100, 116, 139);
+        lblRestEnvHint.Location = new Point(14, 58);
+        lblRestEnvHint.Text = "한 줄에 하나씩 Key=Value 입력 (예: base_url=https://jsonplaceholder.typicode.com, token=abc123)";
+
+        txtRestEnvVars.Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right;
+        txtRestEnvVars.Font = new Font("Consolas", 9.5F);
+        txtRestEnvVars.Location = new Point(14, 80);
+        txtRestEnvVars.Multiline = true;
+        txtRestEnvVars.ScrollBars = ScrollBars.Vertical;
+        txtRestEnvVars.Size = new Size(842, 166);
+
+        grpRestNetSettings.Controls.Add(lblRestTimeout);
+        grpRestNetSettings.Controls.Add(txtRestTimeout);
+        grpRestNetSettings.Controls.Add(chkRestIgnoreSsl);
+        grpRestNetSettings.Dock = DockStyle.Top;
+        grpRestNetSettings.Height = 76;
+        grpRestNetSettings.Text = "네트워크 설정";
+
+        lblRestTimeout.AutoSize = true;
+        lblRestTimeout.Location = new Point(14, 32);
+        lblRestTimeout.Text = "요청 타임아웃 (ms):";
+
+        txtRestTimeout.Location = new Point(140, 28);
+        txtRestTimeout.Size = new Size(80, 23);
+        txtRestTimeout.Text = "15000";
+
+        chkRestIgnoreSsl.AutoSize = true;
+        chkRestIgnoreSsl.Location = new Point(242, 31);
+        chkRestIgnoreSsl.Text = "SSL 인증서 오류 무시 (로컬/자체 서명 서버용)";
 
         // 
         // tabSerial
@@ -1755,6 +2451,44 @@ partial class Form1
         FormClosing += Form1_FormClosing;
 
         tabControlMain.ResumeLayout(false);
+        tabRest.ResumeLayout(false);
+        tabRestSub.ResumeLayout(false);
+        tabRestHttp.ResumeLayout(false);
+        grpRestRequest.ResumeLayout(false);
+        tlpRestTop.ResumeLayout(false);
+        tlpRestTop.PerformLayout();
+        tabRestReqParts.ResumeLayout(false);
+        tabRestParams.ResumeLayout(false);
+        tabRestParams.PerformLayout();
+        tabRestAuth.ResumeLayout(false);
+        tabRestAuth.PerformLayout();
+        tabRestHeaders.ResumeLayout(false);
+        tabRestHeaders.PerformLayout();
+        tabRestBody.ResumeLayout(false);
+        tabRestBody.PerformLayout();
+        pnlRestBodyTop.ResumeLayout(false);
+        grpRestResponse.ResumeLayout(false);
+        tlpRestRespToolbar.ResumeLayout(false);
+        tlpRestRespToolbar.PerformLayout();
+        tabRestWs.ResumeLayout(false);
+        grpWsConn.ResumeLayout(false);
+        tlpWsConn.ResumeLayout(false);
+        tlpWsConn.PerformLayout();
+        grpWsSend.ResumeLayout(false);
+        tlpWsSend.ResumeLayout(false);
+        tlpWsSend.PerformLayout();
+        grpWsLog.ResumeLayout(false);
+        grpWsLog.PerformLayout();
+        tabRestCollections.ResumeLayout(false);
+        tlpColToolbar.ResumeLayout(false);
+        tlpColToolbar.PerformLayout();
+        tabRestHistory.ResumeLayout(false);
+        pnlHistToolbar.ResumeLayout(false);
+        tabRestEnv.ResumeLayout(false);
+        grpRestEnv.ResumeLayout(false);
+        grpRestEnv.PerformLayout();
+        grpRestNetSettings.ResumeLayout(false);
+        grpRestNetSettings.PerformLayout();
         tabSerial.ResumeLayout(false);
         tabMqtt.ResumeLayout(false);
         tabBroker.ResumeLayout(false);

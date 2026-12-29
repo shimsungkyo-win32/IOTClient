@@ -5,6 +5,8 @@ namespace IoTClient;
 
 public partial class Form1 : Form
 {
+    private readonly RestService _restService = new();
+    private readonly WebSocketService _wsService = new();
     private readonly SerialService _serialService = new();
     private readonly MqttService _mqttService = new();
     private readonly MqttBrokerService _brokerService = new();
@@ -24,6 +26,17 @@ public partial class Form1 : Form
         {
             Text = $"IoT Client v{version}";
         }
+        try
+        {
+            if (Environment.ProcessPath is { Length: > 0 } exePath)
+            {
+                Icon = Icon.ExtractAssociatedIcon(exePath);
+            }
+        }
+        catch
+        {
+            // Keep default form icon if extraction fails
+        }
         WireServiceEvents();
         LoadInitialSettings();
         RefreshSerialPorts();
@@ -37,7 +50,8 @@ public partial class Form1 : Form
         bool isSelected = e.Index == tc.SelectedIndex;
         Rectangle bounds = e.Bounds;
 
-        Color accent = tabPage == tabSerial ? Color.FromArgb(15, 118, 110)       // Teal
+        Color accent = tabPage == tabRest ? Color.FromArgb(22, 163, 74)          // Green
+            : tabPage == tabSerial ? Color.FromArgb(15, 118, 110)                 // Teal
             : tabPage == tabMqtt ? Color.FromArgb(29, 78, 216)                    // Blue
             : tabPage == tabBroker ? Color.FromArgb(67, 56, 202)                  // Indigo
             : tabPage == tabIot ? Color.FromArgb(180, 83, 9)                      // Amber
@@ -85,6 +99,18 @@ public partial class Form1 : Form
 
     private void WireServiceEvents()
     {
+        _wsService.ConnectionStateChanged += (connected, status) =>
+            InvokeIfRequired(() =>
+            {
+                btnWsConnect.Enabled = !connected;
+                btnWsDisconnect.Enabled = connected;
+                lblWsStatus.Text = status;
+                lblWsStatus.ForeColor = connected ? Color.DarkGreen : Color.DarkRed;
+            });
+
+        _wsService.LogMessage += (tag, message) =>
+            InvokeIfRequired(() => AppendWsLog(tag, message));
+
         _serialService.DataReceived += line =>
             InvokeIfRequired(() =>
             {
@@ -259,6 +285,42 @@ public partial class Form1 : Form
         chkCoapPrettyJson.Checked = _settings.CoapPrettyJson;
         cboCoapPreset.SelectedIndex = 0;
 
+        cboRestMethod.SelectedItem = _settings.RestMethod;
+        if (cboRestMethod.SelectedIndex < 0) cboRestMethod.SelectedItem = "GET";
+        txtRestUrl.Text = _settings.RestUrl;
+        txtRestParams.Text = _settings.RestParams;
+        cboRestAuthType.SelectedItem = _settings.RestAuthType switch
+        {
+            "bearer" => "Bearer Token",
+            "basic" => "Basic Auth",
+            "apikey" => "API Key (Header)",
+            _ => "No Auth"
+        };
+        if (cboRestAuthType.SelectedIndex < 0) cboRestAuthType.SelectedIndex = 0;
+        txtRestAuth1.Text = _settings.RestAuthType switch
+        {
+            "bearer" => _settings.RestBearerToken,
+            "basic" => _settings.RestBasicUser,
+            "apikey" => _settings.RestApiKeyName,
+            _ => string.Empty
+        };
+        cboRestBodyType.SelectedItem = _settings.RestBodyType;
+        if (cboRestBodyType.SelectedIndex < 0) cboRestBodyType.SelectedItem = "json";
+        cboRestRespView.SelectedIndex = 0;
+        txtRestTimeout.Text = _settings.RestTimeoutMs;
+        txtRestHeaders.Text = _settings.RestHeaders;
+        txtRestBody.Text = _settings.RestBody;
+        chkRestIgnoreSsl.Checked = _settings.RestIgnoreSsl;
+        txtWsUrl.Text = _settings.WsUrl;
+        txtWsMessage.Text = _settings.WsMessage;
+        cboRestEnv.SelectedItem = _settings.ApiActiveEnv;
+        if (cboRestEnv.SelectedIndex < 0) cboRestEnv.SelectedItem = "Staging";
+        UpdateRestAuthFields();
+        RenderRestEnvVars();
+        UpdateRestResolvedUrl();
+        RenderRestCollections();
+        RenderRestHistory();
+
         txtCoapSrvPort.Text = _settings.CoapServerPort;
         txtCoapSrvPath.Text = _settings.CoapServerNotifyPath;
         txtCoapSrvPayload.Text = "{\"temp\": 25.0, \"unit\": \"C\"}";
@@ -313,6 +375,22 @@ public partial class Form1 : Form
         _settings.CoapTimeoutMs = txtCoapTimeout.Text.Trim();
         _settings.CoapObservePath = txtCoapObservePath.Text.Trim();
         _settings.CoapPrettyJson = chkCoapPrettyJson.Checked;
+
+        _settings.RestMethod = cboRestMethod.SelectedItem?.ToString() ?? "GET";
+        _settings.RestUrl = txtRestUrl.Text.Trim();
+        _settings.RestParams = txtRestParams.Text;
+        _settings.RestAuthType = GetSelectedAuthTypeKey();
+        if (_settings.RestAuthType == "bearer") _settings.RestBearerToken = txtRestAuth1.Text.Trim();
+        else if (_settings.RestAuthType == "basic") _settings.RestBasicUser = txtRestAuth1.Text.Trim();
+        else if (_settings.RestAuthType == "apikey") _settings.RestApiKeyName = txtRestAuth1.Text.Trim();
+        _settings.RestBodyType = cboRestBodyType.SelectedItem?.ToString() ?? "none";
+        _settings.RestTimeoutMs = txtRestTimeout.Text.Trim();
+        _settings.RestHeaders = txtRestHeaders.Text;
+        _settings.RestBody = txtRestBody.Text;
+        _settings.RestIgnoreSsl = chkRestIgnoreSsl.Checked;
+        _settings.WsUrl = txtWsUrl.Text.Trim();
+        _settings.WsMessage = txtWsMessage.Text;
+        _settings.ApiActiveEnv = cboRestEnv.SelectedItem?.ToString() ?? "Staging";
 
         _settings.CoapServerPort = txtCoapSrvPort.Text.Trim();
         _settings.CoapServerNotifyPath = txtCoapSrvPath.Text.Trim();
@@ -794,6 +872,8 @@ public partial class Form1 : Form
     private void Form1_FormClosing(object? sender, FormClosingEventArgs e)
     {
         SaveCurrentSettings();
+        _restService.Dispose();
+        _wsService.Dispose();
         _serialService.Dispose();
         _mqttService.Dispose();
         _brokerService.Dispose();
@@ -1432,5 +1512,525 @@ public partial class Form1 : Form
     {
         string timestamp = DateTime.Now.ToString("HH:mm:ss.fff");
         txtCoapSrvLog.AppendText($"[{timestamp}] [{tag}] {message}{Environment.NewLine}");
+    }
+
+    // =========================================================================
+    // REST & WebSocket API Tester Tab Handlers
+    // =========================================================================
+
+    private string _restRespPretty = string.Empty;
+    private string _restRespRaw = string.Empty;
+    private string _restRespHeaders = string.Empty;
+
+    private List<ApiKeyValue> GetActiveEnvVars()
+    {
+        string env = _settings.ApiActiveEnv;
+        if (!_settings.ApiEnvs.TryGetValue(env, out var vars))
+        {
+            vars = [];
+            _settings.ApiEnvs[env] = vars;
+        }
+        return vars;
+    }
+
+    private string GetSelectedAuthTypeKey() => cboRestAuthType.SelectedItem?.ToString() switch
+    {
+        "Bearer Token" => "bearer",
+        "Basic Auth" => "basic",
+        "API Key (Header)" => "apikey",
+        _ => "none"
+    };
+
+    private void UpdateRestAuthFields()
+    {
+        string authKey = GetSelectedAuthTypeKey();
+        switch (authKey)
+        {
+            case "bearer":
+                lblRestAuth1.Visible = true;
+                txtRestAuth1.Visible = true;
+                lblRestAuth1.Text = "Token:";
+                txtRestAuth1.UseSystemPasswordChar = false;
+                txtRestAuth1.PlaceholderText = "Bearer Token 입력 ({{token}} 변수 사용 가능)";
+                lblRestAuth2.Visible = false;
+                txtRestAuth2.Visible = false;
+                break;
+            case "basic":
+                lblRestAuth1.Visible = true;
+                txtRestAuth1.Visible = true;
+                lblRestAuth1.Text = "Username:";
+                txtRestAuth1.UseSystemPasswordChar = false;
+                txtRestAuth1.PlaceholderText = "Username";
+                lblRestAuth2.Visible = true;
+                txtRestAuth2.Visible = true;
+                lblRestAuth2.Text = "Password:";
+                txtRestAuth2.UseSystemPasswordChar = true;
+                txtRestAuth2.PlaceholderText = "Password";
+                break;
+            case "apikey":
+                lblRestAuth1.Visible = true;
+                txtRestAuth1.Visible = true;
+                lblRestAuth1.Text = "Header:";
+                txtRestAuth1.UseSystemPasswordChar = false;
+                txtRestAuth1.PlaceholderText = "X-API-Key";
+                if (string.IsNullOrWhiteSpace(txtRestAuth1.Text)) txtRestAuth1.Text = "X-API-Key";
+                lblRestAuth2.Visible = true;
+                txtRestAuth2.Visible = true;
+                lblRestAuth2.Text = "Value:";
+                txtRestAuth2.UseSystemPasswordChar = false;
+                txtRestAuth2.PlaceholderText = "API Key Value ({{api_key}} 변수 사용 가능)";
+                break;
+            default:
+                lblRestAuth1.Visible = false;
+                txtRestAuth1.Visible = false;
+                lblRestAuth2.Visible = false;
+                txtRestAuth2.Visible = false;
+                break;
+        }
+    }
+
+    private void UpdateRestResolvedUrl()
+    {
+        string activeEnv = _settings.ApiActiveEnv;
+        lblRestEnvBadge.Text = $"Env: {activeEnv}";
+        string raw = txtRestUrl.Text.Trim();
+        string resolved = RestService.AppendQueryParams(raw, txtRestParams.Text, GetActiveEnvVars());
+        lblRestResolvedUrl.Text = !string.Equals(raw, resolved, StringComparison.Ordinal) && resolved.Length > 0
+            ? $"↳ {resolved}"
+            : string.Empty;
+    }
+
+    private void TabRestSub_SelectedIndexChanged(object? sender, EventArgs e)
+    {
+        if (tabRestSub.SelectedTab == tabRestCollections) RenderRestCollections();
+        else if (tabRestSub.SelectedTab == tabRestHistory) RenderRestHistory();
+        else if (tabRestSub.SelectedTab == tabRestEnv) RenderRestEnvVars();
+    }
+
+    private void TxtRestUrl_TextChanged(object? sender, EventArgs e) => UpdateRestResolvedUrl();
+
+    private void CboRestAuthType_SelectedIndexChanged(object? sender, EventArgs e) => UpdateRestAuthFields();
+
+    private void BtnRestBodyPretty_Click(object? sender, EventArgs e)
+    {
+        if (string.IsNullOrWhiteSpace(txtRestBody.Text)) return;
+        try
+        {
+            using var doc = JsonDocument.Parse(txtRestBody.Text);
+            txtRestBody.Text = JsonSerializer.Serialize(doc, new JsonSerializerOptions { WriteIndented = true });
+        }
+        catch (Exception ex)
+        {
+            MessageBox.Show($"유효한 JSON 형식이 아닙니다.\n{ex.Message}", "Pretty JSON", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+        }
+    }
+
+    private void CboRestRespView_SelectedIndexChanged(object? sender, EventArgs e) => ApplyRestResponseView();
+
+    private void ApplyRestResponseView()
+    {
+        txtRestLog.Text = cboRestRespView.SelectedItem?.ToString() switch
+        {
+            "Raw" => _restRespRaw,
+            "Headers" => _restRespHeaders,
+            _ => _restRespPretty
+        };
+    }
+
+    private async void BtnRestSend_Click(object? sender, EventArgs e)
+    {
+        string method = cboRestMethod.SelectedItem?.ToString() ?? "GET";
+        var envVars = GetActiveEnvVars();
+        string finalUrl = RestService.AppendQueryParams(txtRestUrl.Text, txtRestParams.Text, envVars);
+        if (string.IsNullOrWhiteSpace(finalUrl))
+        {
+            lblRestStatus.Text = "Error";
+            lblRestStatus.ForeColor = Color.DarkRed;
+            txtRestLog.Text = "요청할 URL을 입력해 주세요.";
+            return;
+        }
+
+        if (!int.TryParse(txtRestTimeout.Text.Trim(), out int timeoutMs) || timeoutMs < 500)
+        {
+            timeoutMs = 15000;
+            txtRestTimeout.Text = "15000";
+        }
+
+        string headersText = RestService.ResolveKeyValueLines(txtRestHeaders.Text, envVars);
+        string bodyType = cboRestBodyType.SelectedItem?.ToString() ?? "none";
+        string bodyText = bodyType == "none" ? string.Empty : RestService.ResolveVariables(txtRestBody.Text, envVars);
+        string authType = GetSelectedAuthTypeKey();
+        string auth1 = RestService.ResolveVariables(txtRestAuth1.Text, envVars);
+        string auth2 = RestService.ResolveVariables(txtRestAuth2.Text, envVars);
+
+        btnRestSend.Enabled = false;
+        btnRestSend.Text = "전송 중...";
+        lblRestStatus.Text = "Sending...";
+        lblRestStatus.ForeColor = Color.FromArgb(29, 78, 216);
+        lblRestElapsed.Text = "- ms";
+        lblRestSize.Text = "- B";
+
+        try
+        {
+            var result = await _restService.SendAsync(
+                method,
+                finalUrl,
+                bodyType,
+                headersText,
+                bodyText,
+                authType,
+                auth1,
+                auth2,
+                timeoutMs,
+                chkRestIgnoreSsl.Checked);
+
+            lblRestStatus.Text = $"{result.StatusCode} {result.ReasonPhrase}".Trim();
+            lblRestStatus.ForeColor = result.IsSuccess
+                ? Color.DarkGreen
+                : (result.StatusCode >= 400 ? Color.DarkRed : Color.DarkGoldenrod);
+            lblRestElapsed.Text = $"{result.ElapsedMs} ms";
+            lblRestSize.Text = result.SizeBytes >= 1024
+                ? $"{result.SizeBytes / 1024.0:F1} KB"
+                : $"{result.SizeBytes} B";
+
+            _restRespRaw = result.Body;
+            _restRespPretty = FormatPayload(result.Body, true);
+            _restRespHeaders = result.HeadersText;
+            ApplyRestResponseView();
+
+            _settings.ApiHistory.Insert(0, new ApiHistoryItem
+            {
+                Proto = "http",
+                Method = method,
+                Url = finalUrl,
+                StatusCode = result.StatusCode,
+                ElapsedMs = result.ElapsedMs,
+                Timestamp = DateTime.Now.ToString("HH:mm:ss")
+            });
+            if (_settings.ApiHistory.Count > 30)
+            {
+                _settings.ApiHistory.RemoveRange(30, _settings.ApiHistory.Count - 30);
+            }
+            _settings.Save();
+        }
+        catch (TaskCanceledException)
+        {
+            lblRestStatus.Text = "Timeout";
+            lblRestStatus.ForeColor = Color.DarkRed;
+            _restRespPretty = _restRespRaw = $"요청 시간 초과 ({timeoutMs}ms): {finalUrl}";
+            _restRespHeaders = string.Empty;
+            ApplyRestResponseView();
+        }
+        catch (Exception ex)
+        {
+            lblRestStatus.Text = "Error";
+            lblRestStatus.ForeColor = Color.DarkRed;
+            _restRespPretty = _restRespRaw = $"요청 오류: {ex.Message}";
+            _restRespHeaders = string.Empty;
+            ApplyRestResponseView();
+        }
+        finally
+        {
+            btnRestSend.Enabled = true;
+            btnRestSend.Text = "Send";
+        }
+    }
+
+    private void TxtRestUrl_KeyDown(object? sender, KeyEventArgs e)
+    {
+        if (e.KeyCode == Keys.Enter)
+        {
+            e.SuppressKeyPress = true;
+            BtnRestSend_Click(sender, e);
+        }
+    }
+
+    private void BtnRestClear_Click(object? sender, EventArgs e)
+    {
+        txtRestLog.Clear();
+        _restRespPretty = string.Empty;
+        _restRespRaw = string.Empty;
+        _restRespHeaders = string.Empty;
+        lblRestStatus.Text = "대기 중";
+        lblRestStatus.ForeColor = Color.FromArgb(71, 85, 105);
+        lblRestElapsed.Text = "- ms";
+        lblRestSize.Text = "- B";
+    }
+
+    private void BtnRestCopy_Click(object? sender, EventArgs e)
+    {
+        if (!string.IsNullOrEmpty(txtRestLog.Text))
+        {
+            Clipboard.SetText(txtRestLog.Text);
+        }
+    }
+
+    private void BtnRestSaveCol_Click(object? sender, EventArgs e)
+    {
+        string method = cboRestMethod.SelectedItem?.ToString() ?? "GET";
+        string url = txtRestUrl.Text.Trim();
+        string? name = PromptInput("컬렉션 저장", "저장할 이름을 입력하세요:", $"{method} {url}");
+        if (string.IsNullOrWhiteSpace(name)) return;
+
+        string authKey = GetSelectedAuthTypeKey();
+        _settings.ApiCollections.Insert(0, new ApiCollectionItem
+        {
+            Name = name.Trim(),
+            Proto = "http",
+            Method = method,
+            Url = url,
+            ParamsText = txtRestParams.Text,
+            AuthType = authKey,
+            AuthValue1 = authKey == "basic" ? txtRestAuth1.Text : (authKey == "apikey" ? txtRestAuth1.Text : string.Empty),
+            HeadersText = txtRestHeaders.Text,
+            BodyType = cboRestBodyType.SelectedItem?.ToString() ?? "none",
+            Body = txtRestBody.Text
+        });
+        _settings.Save();
+        RenderRestCollections();
+        MessageBox.Show("컬렉션에 저장되었습니다.", "저장 완료", MessageBoxButtons.OK, MessageBoxIcon.Information);
+    }
+
+    // --- WebSocket Handlers ---
+
+    private async void BtnWsConnect_Click(object? sender, EventArgs e)
+    {
+        string url = RestService.ResolveVariables(txtWsUrl.Text.Trim(), GetActiveEnvVars());
+        if (!int.TryParse(txtRestTimeout.Text.Trim(), out int timeoutMs) || timeoutMs < 1000)
+        {
+            timeoutMs = 10000;
+        }
+        await _wsService.ConnectAsync(url, chkRestIgnoreSsl.Checked, timeoutMs);
+    }
+
+    private async void BtnWsDisconnect_Click(object? sender, EventArgs e)
+    {
+        await _wsService.DisconnectAsync();
+    }
+
+    private async void BtnWsSend_Click(object? sender, EventArgs e)
+    {
+        await _wsService.SendAsync(txtWsMessage.Text);
+    }
+
+    private void TxtWsMessage_KeyDown(object? sender, KeyEventArgs e)
+    {
+        if (e.KeyCode == Keys.Enter)
+        {
+            e.SuppressKeyPress = true;
+            BtnWsSend_Click(sender, e);
+        }
+    }
+
+    private void BtnWsClear_Click(object? sender, EventArgs e) => txtWsLog.Clear();
+
+    private void BtnWsSaveCol_Click(object? sender, EventArgs e)
+    {
+        string url = txtWsUrl.Text.Trim();
+        string? name = PromptInput("WebSocket 컬렉션 저장", "저장할 이름을 입력하세요:", $"WS {url}");
+        if (string.IsNullOrWhiteSpace(name)) return;
+
+        _settings.ApiCollections.Insert(0, new ApiCollectionItem
+        {
+            Name = name.Trim(),
+            Proto = "ws",
+            Method = "WS",
+            Url = url
+        });
+        _settings.Save();
+        RenderRestCollections();
+        MessageBox.Show("컬렉션에 저장되었습니다.", "저장 완료", MessageBoxButtons.OK, MessageBoxIcon.Information);
+    }
+
+    private void AppendWsLog(string tag, string message)
+    {
+        string timestamp = DateTime.Now.ToString("HH:mm:ss.fff");
+        txtWsLog.AppendText($"[{timestamp}] [{tag}] {message}{Environment.NewLine}");
+    }
+
+    // --- Collections Handlers ---
+
+    private List<ApiCollectionItem> _filteredCollections = [];
+
+    private void TxtColSearch_TextChanged(object? sender, EventArgs e) => RenderRestCollections();
+
+    private void RenderRestCollections()
+    {
+        string q = txtColSearch.Text.Trim();
+        _filteredCollections = _settings.ApiCollections
+            .Where(c => string.IsNullOrEmpty(q) ||
+                        c.Name.Contains(q, StringComparison.OrdinalIgnoreCase) ||
+                        c.Url.Contains(q, StringComparison.OrdinalIgnoreCase))
+            .ToList();
+
+        lstRestCollections.BeginUpdate();
+        try
+        {
+            lstRestCollections.Items.Clear();
+            foreach (var c in _filteredCollections)
+            {
+                lstRestCollections.Items.Add($"[{c.Method,-7}] {c.Name}  —  {c.Url}");
+            }
+        }
+        finally
+        {
+            lstRestCollections.EndUpdate();
+        }
+    }
+
+    private void BtnColLoad_Click(object? sender, EventArgs e)
+    {
+        int idx = lstRestCollections.SelectedIndex;
+        if (idx < 0 || idx >= _filteredCollections.Count) return;
+
+        var c = _filteredCollections[idx];
+        if (c.Proto == "ws")
+        {
+            txtWsUrl.Text = c.Url;
+            tabRestSub.SelectedTab = tabRestWs;
+        }
+        else
+        {
+            cboRestMethod.SelectedItem = c.Method;
+            txtRestUrl.Text = c.Url;
+            txtRestParams.Text = c.ParamsText;
+            txtRestHeaders.Text = c.HeadersText;
+            cboRestBodyType.SelectedItem = string.IsNullOrWhiteSpace(c.BodyType) ? "none" : c.BodyType;
+            txtRestBody.Text = c.Body;
+            cboRestAuthType.SelectedItem = c.AuthType switch
+            {
+                "bearer" => "Bearer Token",
+                "basic" => "Basic Auth",
+                "apikey" => "API Key (Header)",
+                _ => "No Auth"
+            };
+            txtRestAuth1.Text = c.AuthValue1;
+            txtRestAuth2.Text = c.AuthValue2;
+            UpdateRestAuthFields();
+            UpdateRestResolvedUrl();
+            tabRestSub.SelectedTab = tabRestHttp;
+        }
+    }
+
+    private void BtnColDelete_Click(object? sender, EventArgs e)
+    {
+        int idx = lstRestCollections.SelectedIndex;
+        if (idx < 0 || idx >= _filteredCollections.Count) return;
+
+        var target = _filteredCollections[idx];
+        _settings.ApiCollections.Remove(target);
+        _settings.Save();
+        RenderRestCollections();
+    }
+
+    // --- History Handlers ---
+
+    private void RenderRestHistory()
+    {
+        lstRestHistory.BeginUpdate();
+        try
+        {
+            lstRestHistory.Items.Clear();
+            foreach (var h in _settings.ApiHistory)
+            {
+                lstRestHistory.Items.Add($"[{h.Method,-7}] {h.StatusCode} · {h.ElapsedMs}ms · {h.Timestamp}  —  {h.Url}");
+            }
+        }
+        finally
+        {
+            lstRestHistory.EndUpdate();
+        }
+    }
+
+    private void BtnHistLoad_Click(object? sender, EventArgs e)
+    {
+        int idx = lstRestHistory.SelectedIndex;
+        if (idx < 0 || idx >= _settings.ApiHistory.Count) return;
+
+        var h = _settings.ApiHistory[idx];
+        cboRestMethod.SelectedItem = h.Method;
+        txtRestUrl.Text = h.Url;
+        UpdateRestResolvedUrl();
+        tabRestSub.SelectedTab = tabRestHttp;
+    }
+
+    private void BtnHistClear_Click(object? sender, EventArgs e)
+    {
+        _settings.ApiHistory.Clear();
+        _settings.Save();
+        RenderRestHistory();
+    }
+
+    // --- Environment Handlers ---
+
+    private void CboRestEnv_SelectedIndexChanged(object? sender, EventArgs e)
+    {
+        _settings.ApiActiveEnv = cboRestEnv.SelectedItem?.ToString() ?? "Staging";
+        RenderRestEnvVars();
+        UpdateRestResolvedUrl();
+    }
+
+    private void RenderRestEnvVars()
+    {
+        var vars = GetActiveEnvVars();
+        txtRestEnvVars.Text = string.Join(
+            Environment.NewLine,
+            vars.Select(v => $"{v.Key}={v.Value}"));
+    }
+
+    private void BtnRestEnvSave_Click(object? sender, EventArgs e)
+    {
+        string env = cboRestEnv.SelectedItem?.ToString() ?? "Staging";
+        _settings.ApiActiveEnv = env;
+
+        var vars = new List<ApiKeyValue>();
+        foreach (string rawLine in txtRestEnvVars.Text.Split(["\r\n", "\n"], StringSplitOptions.RemoveEmptyEntries))
+        {
+            string line = rawLine.Trim();
+            if (line.Length == 0 || line.StartsWith('#')) continue;
+
+            int eq = line.IndexOf('=');
+            if (eq <= 0) continue;
+
+            string key = line[..eq].Trim();
+            string value = line[(eq + 1)..].Trim();
+            if (!string.IsNullOrEmpty(key))
+            {
+                vars.Add(new ApiKeyValue { Key = key, Value = value });
+            }
+        }
+
+        _settings.ApiEnvs[env] = vars;
+        _settings.Save();
+        UpdateRestResolvedUrl();
+        MessageBox.Show($"{env} 환경변수가 저장되었습니다.", "환경변수 저장", MessageBoxButtons.OK, MessageBoxIcon.Information);
+    }
+
+    private static string? PromptInput(string title, string prompt, string defaultValue)
+    {
+        using var dialog = new Form
+        {
+            Width = 460,
+            Height = 160,
+            Text = title,
+            FormBorderStyle = FormBorderStyle.FixedDialog,
+            StartPosition = FormStartPosition.CenterParent,
+            MaximizeBox = false,
+            MinimizeBox = false
+        };
+
+        var lbl = new Label { Left = 14, Top = 14, Width = 415, Text = prompt };
+        var txt = new TextBox { Left = 14, Top = 38, Width = 415, Text = defaultValue };
+        var btnOk = new Button { Text = "확인", Left = 268, Width = 78, Top = 74, DialogResult = DialogResult.OK };
+        var btnCancel = new Button { Text = "취소", Left = 351, Width = 78, Top = 74, DialogResult = DialogResult.Cancel };
+
+        dialog.Controls.Add(lbl);
+        dialog.Controls.Add(txt);
+        dialog.Controls.Add(btnOk);
+        dialog.Controls.Add(btnCancel);
+        dialog.AcceptButton = btnOk;
+        dialog.CancelButton = btnCancel;
+
+        return dialog.ShowDialog() == DialogResult.OK ? txt.Text : null;
     }
 }

@@ -2,6 +2,38 @@ using System.Text.Json;
 
 namespace IoTClient;
 
+public sealed class ApiKeyValue
+{
+    public string Key { get; set; } = string.Empty;
+    public string Value { get; set; } = string.Empty;
+}
+
+public sealed class ApiCollectionItem
+{
+    public string Id { get; set; } = Guid.NewGuid().ToString("N")[..8];
+    public string Name { get; set; } = string.Empty;
+    public string Proto { get; set; } = "http"; // "http" or "ws"
+    public string Method { get; set; } = "GET";
+    public string Url { get; set; } = string.Empty;
+    public string ParamsText { get; set; } = string.Empty;
+    public string AuthType { get; set; } = "none";
+    public string AuthValue1 { get; set; } = string.Empty;
+    public string AuthValue2 { get; set; } = string.Empty;
+    public string HeadersText { get; set; } = string.Empty;
+    public string BodyType { get; set; } = "none";
+    public string Body { get; set; } = string.Empty;
+}
+
+public sealed class ApiHistoryItem
+{
+    public string Proto { get; set; } = "http";
+    public string Method { get; set; } = "GET";
+    public string Url { get; set; } = string.Empty;
+    public int StatusCode { get; set; }
+    public long ElapsedMs { get; set; }
+    public string Timestamp { get; set; } = string.Empty;
+}
+
 public sealed class AppSettings
 {
     private static readonly string SettingsFilePath =
@@ -10,6 +42,66 @@ public sealed class AppSettings
     public string? LastComPort { get; set; }
     public int BaudRate { get; set; } = 115200;
     public string LineEnding { get; set; } = @"\n";
+
+    public string RestMethod { get; set; } = "GET";
+    public string RestUrl { get; set; } = "{{base_url}}/posts/1";
+    public string RestParams { get; set; } = string.Empty;
+    public string RestAuthType { get; set; } = "none";
+    public string RestBearerToken { get; set; } = string.Empty;
+    public string RestBasicUser { get; set; } = string.Empty;
+    public string RestApiKeyName { get; set; } = "X-API-Key";
+    public string RestBodyType { get; set; } = "json";
+    public string RestContentType { get; set; } = "application/json";
+    public string RestTimeoutMs { get; set; } = "15000";
+    public string RestHeaders { get; set; } = string.Empty;
+    public string RestBody { get; set; } = string.Empty;
+    public bool RestPrettyJson { get; set; } = true;
+    public bool RestIgnoreSsl { get; set; }
+
+    public string WsUrl { get; set; } = "wss://ws.postman-echo.com/raw";
+    public string WsMessage { get; set; } = "{\"ping\":\"hello PocketAPI\"}";
+
+    public string ApiActiveEnv { get; set; } = "Staging";
+    public Dictionary<string, List<ApiKeyValue>> ApiEnvs { get; set; } = new()
+    {
+        ["Dev"] = [new ApiKeyValue { Key = "base_url", Value = "http://localhost:8000" }],
+        ["Staging"] = [new ApiKeyValue { Key = "base_url", Value = "https://jsonplaceholder.typicode.com" }],
+        ["Prod"] = [new ApiKeyValue { Key = "base_url", Value = "https://jsonplaceholder.typicode.com" }]
+    };
+
+    public List<ApiCollectionItem> ApiCollections { get; set; } =
+    [
+        new ApiCollectionItem
+        {
+            Id = "c1",
+            Name = "Get Posts (JSONPlaceholder)",
+            Proto = "http",
+            Method = "GET",
+            Url = "{{base_url}}/posts",
+            BodyType = "none"
+        },
+        new ApiCollectionItem
+        {
+            Id = "c2",
+            Name = "Create Post",
+            Proto = "http",
+            Method = "POST",
+            Url = "{{base_url}}/posts",
+            BodyType = "json",
+            Body = "{\r\n  \"title\": \"PocketAPI Test\",\r\n  \"body\": \"Hello World\",\r\n  \"userId\": 1\r\n}"
+        },
+        new ApiCollectionItem
+        {
+            Id = "c3",
+            Name = "WebSocket Echo Test",
+            Proto = "ws",
+            Method = "WS",
+            Url = "wss://ws.postman-echo.com/raw",
+            BodyType = "none"
+        }
+    ];
+
+    public List<ApiHistoryItem> ApiHistory { get; set; } = [];
 
     public string MqttHost { get; set; } = "localhost";
     public string MqttPort { get; set; } = "1883";
